@@ -1,9 +1,11 @@
-﻿using AutoMapper;
+﻿
+using AutoMapper;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using MYAcademy_StayholmProject.Dtos.CategoryDtos;
 using MYAcademy_StayholmProject.Entities;
 using MYAcademy_StayholmProject.Services.Abstract;
+using MYAcademy_StayholmProject.Settings;
 
 namespace MYAcademy_StayholmProject.Services.Concrete
 {
@@ -16,7 +18,10 @@ namespace MYAcademy_StayholmProject.Services.Concrete
         {
             var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
             var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
-            _categoryCollection = mongoDatabase.GetCollection<Category>(mongoDbSettings.Value.CategoryCollectionName);
+
+            _categoryCollection = mongoDatabase.GetCollection<Category>(
+                mongoDbSettings.Value.CategoryCollectionName);
+
             _mapper = mapper;
         }
 
@@ -39,15 +44,19 @@ namespace MYAcademy_StayholmProject.Services.Concrete
 
         public async Task<GetByIdCategoryDto> GetCategoryByIdAsync(string id)
         {
-            var value = await _categoryCollection.Find(x => x.CategoryId == id).FirstOrDefaultAsync();
+            var value = await _categoryCollection
+                .Find(x => x.CategoryId == id)
+                .FirstOrDefaultAsync();
+
             return _mapper.Map<GetByIdCategoryDto>(value);
         }
 
         public async Task UpdateCategoryAsync(UpdateCategoryDto updateCategoryDto)
         {
             var value = _mapper.Map<Category>(updateCategoryDto);
-            await _categoryCollection.FindOneAndReplaceAsync(x => x.CategoryId == updateCategoryDto.CategoryId, value);
-        }
+
+            await _categoryCollection.FindOneAndReplaceAsync(
+                x => x.CategoryId == updateCategoryDto.CategoryId, value);
         }
     }
 }
