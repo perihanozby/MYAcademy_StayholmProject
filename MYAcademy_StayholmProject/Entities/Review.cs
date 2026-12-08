@@ -1,7 +1,12 @@
-﻿namespace MYAcademy_StayholmProject.Entities
+﻿using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+
+namespace MYAcademy_StayholmProject.Entities
 {
     public class Review
     {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
         public string ReviewId { get; set; }
 
         public string HouseId { get; set; }
